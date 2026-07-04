@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Competitive Radar OS — Competitive intelligence, always on</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0A0D12;
+    --panel: #10151C;
+    --panel-2: #0D1218;
+    --border: #1E2733;
+    --grid-line: #171F29;
+    --text: #E7EDF3;
+    --text-muted: #7C8B9C;
+    --text-dim: #4A5666;
+    --accent: #3EFFB3;
+    --accent-soft: rgba(62,255,179,0.12);
+    --accent-dim: #1E6B52;
+    --amber: #FFB454;
+    --amber-soft: rgba(255,180,84,0.12);
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Inter', -apple-system, sans-serif;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body::before{
+    content:'';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap{ position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+
+  a{ color: inherit; text-decoration: none; }
+
+  .eyebrow{
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .eyebrow::before{
+    content:'';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px 1px var(--accent);
+    animation: blink 1.8s ease-in-out infinite;
+  }
+
+  @keyframes blink{ 0%,100%{ opacity:1; } 50%{ opacity:0.3; } }
+
+  /* ===== NAV ===== */
+  nav{
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(10,13,18,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height: 72px;
+  }
+  .logo{
+    display:flex; align-items:center; gap: 10px;
+    font-family: var(--mono); font-weight:700; font-size: 15px;
+    letter-spacing: 0.02em;
+  }
+  .logo-mark{
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .logo-mark::after{
+    content:'';
+    position: absolute; inset: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px 1px var(--accent);
+  }
+  .nav-cta{
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 18px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .nav-cta:hover{ border-color: var(--accent); background: var(--accent-soft); }
+
+  /* ===== HERO ===== */
+  .hero{ padding: 96px 0 80px; }
+  .hero .wrap{
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .hero h1{
+    font-family: var(--mono);
+    font-size: clamp(32px, 4vw, 50px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 20px 0 22px;
+  }
+  .hero h1 em{ color: var(--accent); font-style: normal; }
+  .hero p.lede{
+    font-size: 17px;
+    color: var(--text-muted);
+    max-width: 480px;
+    margin-bottom: 34px;
+  }
+  .hero-ctas{ display:flex; gap: 14px; flex-wrap: wrap; }
+  .btn{
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 13px 22px;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn-primary{
+    background: var(--accent);
+    color: #06120D;
+  }
+  .btn-primary:hover{ box-shadow: 0 0 24px -2px var(--accent); transform: translateY(-1px); }
+  .btn-secondary{
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-secondary:hover{ border-color: var(--text-dim); background: var(--panel); }
+
+  /* ===== RADAR ===== */
+  .radar-wrap{
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .radar-svg{ width: 100%; max-width: 440px; height: auto; overflow: visible; }
+  .radar-ring{ fill: none; stroke: var(--border); stroke-width: 1; }
+  .radar-axis{ stroke: var(--border); stroke-width: 1; }
+  .radar-sweep-group{
+    transform-origin: 260px 260px;
+    animation: sweep 6s linear infinite;
+  }
+  @keyframes sweep{ from{ transform: rotate(0deg); } to{ transform: rotate(360deg); } }
+  .radar-center{ fill: var(--accent); filter: drop-shadow(0 0 6px var(--accent)); }
+  .blip{ animation: pulse 2.4s ease-in-out infinite; }
+  .blip.amber{ fill: var(--amber); filter: drop-shadow(0 0 6px var(--amber)); }
+  .blip.green{ fill: var(--accent); filter: drop-shadow(0 0 5px var(--accent)); }
+  @keyframes pulse{ 0%,100%{ opacity: 0.55; } 50%{ opacity: 1; } }
+  .blip-label{
+    font-family: var(--mono);
+    font-size: 9px;
+    fill: var(--text-muted);
+    letter-spacing: 0.03em;
+  }
+  .center-label{
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    fill: var(--bg);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .radar-sweep-group{ animation: none; }
+    .blip{ animation: none; opacity: 0.9; }
+    .eyebrow::before{ animation: none; }
+  }
+
+  /* ===== STATS STRIP ===== */
+  .stats{
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--panel-2);
+  }
+  .stats .wrap{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 28px 32px;
+  }
+  .stat{ text-align: left; border-left: 1px solid var(--border); padding-left: 20px; }
+  .stat:first-child{ border-left: none; padding-left: 0; }
+  .stat-num{
+    font-family: var(--mono); font-size: 24px; font-weight: 700; color: var(--accent);
+    display: block; margin-bottom: 4px;
+  }
+  .stat-label{ font-size: 12.5px; color: var(--text-muted); }
+
+  /* ===== SECTION HEADERS ===== */
+  section{ padding: 96px 0; }
+  .section-head{ max-width: 620px; margin-bottom: 56px; }
+  .section-head h2{
+    font-family: var(--mono);
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 700;
+    margin-top: 14px;
+    letter-spacing: -0.01em;
+  }
+  .section-head p{ color: var(--text-muted); margin-top: 14px; font-size: 15.5px; }
+
+  /* ===== MODULES ===== */
+  .modules-grid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .module{
+    background: var(--panel);
+    padding: 28px 26px;
+    position: relative;
+    transition: background .2s ease;
+  }
+  .module:hover{ background: var(--panel-2); }
+  .module::before, .module::after{
+    content:'';
+    position: absolute;
+    width: 10px; height: 10px;
+    border-color: var(--border);
+    transition: border-color .2s ease;
+  }
+  .module::before{ top: 8px; left: 8px; border-top: 1px solid; border-left: 1px solid; }
+  .module::after{ bottom: 8px; right: 8px; border-bottom: 1px solid; border-right: 1px solid; }
+  .module:hover::before, .module:hover::after{ border-color: var(--accent); }
+  .module-code{
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+    display: block;
+  }
+  .module h3{ font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+  .module p{ font-size: 14px; color: var(--text-muted); }
+
+  /* ===== PIPELINE ===== */
+  .pipeline{ background: var(--panel-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .pipeline-track{
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    position: relative;
+  }
+  .pipe-step{
+    padding: 26px 18px 0;
+    position: relative;
+    text-align: left;
+  }
+  .pipe-step-num{
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    display: block;
+    margin-bottom: 10px;
+  }
+  .pipe-line{
+    height: 1px;
+    background: var(--border);
+    position: relative;
+    margin-bottom: 22px;
+  }
+  .pipe-dot{
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--panel-2);
+    box-shadow: 0 0 0 1px var(--accent);
+    position: absolute;
+    top: -4px; left: 0;
+  }
+  .pipe-step h4{ font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .pipe-step p{ font-size: 13.5px; color: var(--text-muted); }
+  .pipe-arrow{
+    position: absolute;
+    top: -3px; right: -1px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  /* ===== PROTOTYPE MOCK ===== */
+  .proto-panel{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px;
+    overflow: hidden;
+  }
+  .proto-topbar{
+    display:flex; align-items:center; gap:8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .proto-dot{ width:8px; height:8px; border-radius:50%; background: var(--border); }
+  .proto-title{ font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin-left: 8px; }
+  .proto-body{
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    padding-top: 1px;
+  }
+  .proto-card{ background: var(--panel-2); padding: 20px; min-height: 140px; }
+  .proto-card-label{ font-family: var(--mono); font-size: 10px; color: var(--text-dim); margin-bottom: 12px; }
+  .proto-bar{ height: 6px; border-radius: 2px; background: var(--border); margin-bottom: 8px; position: relative; overflow: hidden; }
+  .proto-bar span{ position:absolute; inset:0; background: var(--accent); border-radius: 2px; }
+  .proto-bar.amber span{ background: var(--amber); }
+  .proto-score{ font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--accent); }
+  .proto-score.amber{ color: var(--amber); }
+
+  /* ===== FOOTER CTA ===== */
+  .cta-final{ text-align: center; padding: 110px 0; }
+  .cta-final .eyebrow{ justify-content: center; margin-bottom: 18px; }
+  .cta-final h2{
+    font-family: var(--mono);
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 700;
+    max-width: 640px;
+    margin: 0 auto 18px;
+  }
+  .cta-final p{ color: var(--text-muted); max-width: 480px; margin: 0 auto 34px; }
+  .cta-final .hero-ctas{ justify-content: center; }
+
+  footer{
+    border-top: 1px solid var(--border);
+    padding: 28px 0;
+  }
+  footer .wrap{
+    display:flex; justify-content: space-between; align-items:center;
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+  }
+
+  @media (max-width: 880px){
+    .hero .wrap{ grid-template-columns: 1fr; }
+    .radar-wrap{ order: -1; }
+    .radar-svg{ max-width: 320px; }
+    .stats .wrap{ grid-template-columns: repeat(2, 1fr); row-gap: 24px; }
+    .stat{ border-left: none; padding-left: 0; }
+    .modules-grid{ grid-template-columns: 1fr; }
+    .pipeline-track{ grid-template-columns: 1fr; }
+    .pipe-arrow{ display: none; }
+    .proto-body{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo"><span class="logo-mark"></span>COMPETITIVE RADAR OS</div>
+    <a href="https://teal-cylinder-527.notion.site/39306e953ccc80bcb7d8c3cc9c41c19c?pvs=105" target="_blank" rel="noopener" class="nav-cta">Request access →</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">System status — tracking</span>
+      <h1>Know your competitor's <em>next move</em> before your customers do.</h1>
+      <p class="lede">Competitive Radar OS pulls pricing changes, product launches, ad activity, and dark-social chatter into one scored feed — ranked by what actually deserves your attention this week.</p>
+      <div class="hero-ctas">
+        <a href="https://teal-cylinder-527.notion.site/39306e953ccc80bcb7d8c3cc9c41c19c?pvs=105" target="_blank" rel="noopener" class="btn btn-primary">Request a walkthrough</a>
+        <a href="https://teal-cylinder-527.notion.site/39306e953ccc80bcb7d8c3cc9c41c19c?pvs=105" target="_blank" rel="noopener" class="btn btn-secondary">See the live prototype</a>
+      </div>
+    </div>
+    <div class="radar-wrap">
+      <svg class="radar-svg" viewBox="0 0 520 520">
+        <circle class="radar-ring" cx="260" cy="260" r="60"/>
+        <circle class="radar-ring" cx="260" cy="260" r="120"/>
+        <circle class="radar-ring" cx="260" cy="260" r="180"/>
+        <circle class="radar-ring" cx="260" cy="260" r="240"/>
+        <line class="radar-axis" x1="20" y1="260" x2="500" y2="260"/>
+        <line class="radar-axis" x1="260" y1="20" x2="260" y2="500"/>
+
+        <g class="radar-sweep-group">
+          <defs>
+            <linearGradient id="sweepGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3EFFB3" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#3EFFB3" stop-opacity="0.28"/>
+            </linearGradient>
+          </defs>
+          <path d="M 260 260 L 260 20 A 240 240 0 0 1 452 140 Z" fill="url(#sweepGrad)"/>
+        </g>
+
+        <circle class="blip amber" cx="370" cy="175" r="6"/>
+        <text class="blip-label" x="382" y="178">COMPETITOR A</text>
+
+        <circle class="blip green" cx="160" cy="330" r="5"/>
+        <text class="blip-label" x="172" y="333">COMPETITOR B</text>
+
+        <circle class="blip green" cx="330" cy="370" r="5"/>
+        <text class="blip-label" x="342" y="373">COMPETITOR C</text>
+
+        <circle class="blip amber" cx="150" cy="150" r="5"/>
+        <text class="blip-label" x="105" y="140">COMPETITOR D</text>
+
+        <circle class="radar-center" cx="260" cy="260" r="14"/>
+        <text class="center-label" x="260" y="264" text-anchor="middle">YOU</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="wrap">
+    <div class="stat"><span class="stat-num">6</span><span class="stat-label">Tracking modules, one workspace</span></div>
+    <div class="stat"><span class="stat-num">3</span><span class="stat-label">Automated data sources</span></div>
+    <div class="stat"><span class="stat-num">24/7</span><span class="stat-label">Continuous scraping via Make.com</span></div>
+    <div class="stat"><span class="stat-num">0</span><span class="stat-label">New logins for your team</span></div>
+  </div>
+</div>
+
+<section id="modules">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Modules</span>
+      <h2>Every signal, already sorted.</h2>
+      <p>Six connected databases turn raw competitor noise into decisions your team can act on the same day.</p>
+    </div>
+    <div class="modules-grid">
+      <div class="module">
+        <span class="module-code">MOD · SWOT</span>
+        <h3>Dynamic SWOT</h3>
+        <p>Strengths, weaknesses, opportunities, and threats update themselves as new signals come in — no quarterly workshop required.</p>
+      </div>
+      <div class="module">
+        <span class="module-code">MOD · ROADMAP</span>
+        <h3>Product roadmap tracker</h3>
+        <p>See what competitors ship, when they shipped it, and how fast their release cadence is accelerating.</p>
+      </div>
+      <div class="module">
+        <span class="module-code">MOD · ICE</span>
+        <h3>ICE scoring</h3>
+        <p>Every signal is scored on Impact, Confidence, and Ease — so the top of your feed is always the thing worth acting on first.</p>
+      </div>
+      <div class="module">
+        <span class="module-code">MOD · SOV</span>
+        <h3>Share of Voice</h3>
+        <p>Track who's dominating the conversation across search, social, and review platforms — and by how much.</p>
+      </div>
+      <div class="module">
+        <span class="module-code">MOD · DARKSOCIAL</span>
+        <h3>Dark social scraping</h3>
+        <p>Surface competitor mentions in private communities, forums, and closed groups that ad platforms can't see.</p>
+      </div>
+      <div class="module">
+        <span class="module-code">MOD · NATIVE</span>
+        <h3>Runs inside Notion</h3>
+        <p>Everything lives where your team already works. No new dashboard, no new password, no new habit to build.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="pipeline">
+  <div class="wrap" style="padding: 96px 32px;">
+    <div class="section-head">
+      <span class="eyebrow">Pipeline</span>
+      <h2>How a signal becomes a decision.</h2>
+      <p>Five stages, fully automated between the moment something happens and the moment your team sees it.</p>
+    </div>
+    <div class="pipeline-track">
+      <div class="pipe-step">
+        <div class="pipe-line"><span class="pipe-dot"></span><span class="pipe-arrow">→</span></div>
+        <h4>Scrape</h4>
+        <p>Apify collects pricing pages, ad libraries, and dark social sources on a schedule.</p>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-line"><span class="pipe-dot"></span><span class="pipe-arrow">→</span></div>
+        <h4>Batch &amp; route</h4>
+        <p>Make.com cleans, batches, and routes raw data into the right database.</p>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-line"><span class="pipe-dot"></span><span class="pipe-arrow">→</span></div>
+        <h4>Structure</h4>
+        <p>Notion databases store every signal against the competitor, category, and date.</p>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-line"><span class="pipe-dot"></span><span class="pipe-arrow">→</span></div>
+        <h4>Score</h4>
+        <p>The ICE engine ranks every new entry by impact, confidence, and ease of response.</p>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-line"><span class="pipe-dot"></span></div>
+        <h4>Act</h4>
+        <p>Your team opens one weekly view and knows exactly what to respond to first.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="prototype">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Prototype</span>
+      <h2>What your team opens on a Monday.</h2>
+      <p>A simplified view of the interactive prototype. The full working version isn't public — request a private link and it lands in your inbox.</p>
+    </div>
+    <div class="proto-panel">
+      <div class="proto-topbar">
+        <span class="proto-dot"></span><span class="proto-dot"></span><span class="proto-dot"></span>
+        <span class="proto-title">competitive-radar-os / this-week</span>
+      </div>
+      <div class="proto-body">
+        <div class="proto-card">
+          <div class="proto-card-label">TOP PRIORITY — ICE 94</div>
+          <div class="proto-score amber">94</div>
+          <div class="proto-bar amber"><span style="width:94%"></span></div>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:10px;">Competitor A dropped pricing 18% on core tier.</p>
+        </div>
+        <div class="proto-card">
+          <div class="proto-card-label">SHARE OF VOICE — THIS WEEK</div>
+          <div class="proto-score">+12%</div>
+          <div class="proto-bar"><span style="width:62%"></span></div>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:10px;">Your mentions grew faster than category average.</p>
+        </div>
+        <div class="proto-card">
+          <div class="proto-card-label">ROADMAP WATCH</div>
+          <div class="proto-score">3 new</div>
+          <div class="proto-bar"><span style="width:40%"></span></div>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:10px;">Features shipped by tracked competitors this week.</p>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:32px;">
+      <a href="https://teal-cylinder-527.notion.site/39306e953ccc80bcb7d8c3cc9c41c19c?pvs=105" target="_blank" rel="noopener" class="btn btn-secondary">Request private access</a>
+    </div>
+  </div>
+</section>
+
+<section class="cta-final" id="contact">
+  <div class="wrap">
+    <span class="eyebrow">Available now</span>
+    <h2>This system is built, running, and ready for its next owner.</h2>
+    <p>Competitive Radar OS is available as a full acquisition — architecture, automations, and prototype included.</p>
+    <div class="hero-ctas">
+      <a href="mailto:niassuohl@gmail.com?subject=Competitive%20Radar%20OS%20—%20Inquiry" class="btn btn-primary">Get in touch</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>COMPETITIVE RADAR OS</span>
+    <span>© 2026</span>
+  </div>
+</footer>
+
+</body>
+</html>
